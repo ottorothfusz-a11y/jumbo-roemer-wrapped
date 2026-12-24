@@ -522,7 +522,6 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webki
 .dots{-webkit-mask-image:linear-gradient(180deg,#000 55%,transparent 75%);mask-image:linear-gradient(180deg,#000 55%,transparent 75%)}
 .dots{position:absolute!important;left:0;top:0;width:100%;height:100%;z-index:0!important}
 .s-fol .big{font-size:clamp(60px,19cqw,100px)!important}
-.dtip{position:absolute;z-index:3;pointer-events:none;padding:6px 10px;border-radius:99px;background:rgba(255,255,255,.92);color:#000;font:700 12px var(--f);white-space:nowrap;opacity:0;transform:translate(-50%,-150%);transition:opacity .25s}.dtip.on{opacity:1}
 .fplat{display:flex;gap:12px;margin-top:14px}
 .fplat div{flex:1;display:grid;grid-template-columns:auto 1fr;column-gap:10px;align-items:center;padding:12px 14px;border-radius:14px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
 .fplat .pi{width:22px;height:22px;grid-row:span 2}
@@ -742,11 +741,11 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webki
   </section>
 
   <section class="s s-fol" data-dur="6500">
-    <canvas class="dots" id="dots"></canvas><canvas class="dots" id="dotsFx" style="pointer-events:none"></canvas><div class="dtip" id="dtip"></div>
+    <canvas class="dots" id="dots"></canvas>
     <p class="eyebrow a">Zoveel mensen volgen jullie nu</p>
     <div class="big num a" style="--d:.2s"><span id="folTot">0</span></div>
     <div class="fplat a" style="--d:1.6s"><div><svg class="pi" viewBox="0 0 24 24" fill="currentColor"><path d="M16.6 5.82A4.28 4.28 0 0 1 15.54 3h-3.09v12.4a2.59 2.59 0 0 1-2.59 2.5 2.6 2.6 0 0 1-2.6-2.6 2.6 2.6 0 0 1 3.4-2.47V9.67a5.7 5.7 0 0 0-.8-.06 5.69 5.69 0 0 0-5.69 5.69A5.69 5.69 0 0 0 9.86 21a5.69 5.69 0 0 0 5.69-5.69V9.01a7.33 7.33 0 0 0 4.29 1.38V7.3a4.28 4.28 0 0 1-3.24-1.48Z"/></svg><b id="folTT">0</b><span>TikTok</span></div><div><svg class="pi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.4" cy="6.6" r="1" fill="currentColor" stroke="none"/></svg><b id="folIG">0</b><span>Instagram</span></div></div>
-    <p class="hint a" style="--d:2.2s;text-align:left;margin-top:14px">Elke stip zijn 10 volgers. Raak ze maar aan ✨</p>
+    <p class="hint a" style="--d:2.2s;text-align:left;margin-top:14px">Elke stip zijn 10 volgers.</p>
     <button type="button" class="shr a" style="--d:2.6s;margin-top:14px" data-card="volgers"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.4" cy="6.6" r="1" fill="currentColor" stroke="none"/></svg>Zet op je Instagram-story</button>
   </section>
 
@@ -922,32 +921,27 @@ const V=D.volgers||{tiktok:0,instagram:0},vTot=V.tiktok+V.instagram,grow=vTot;
 window.dotsPlay=()=>{const c=$('#dots'),s=c.closest('.s'),r={width:c.offsetWidth,height:c.offsetHeight},dpr=Math.min(2,devicePixelRatio||1);c.width=r.width*dpr;c.height=r.height*dpr;const x=c.getContext('2d');x.scale(dpr,dpr);
   const N=Math.round(vTot/10),nT=Math.round(V.tiktok/10),W=r.width,H=r.height*.6;let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
   const pts=Array.from({length:N},(_,i)=>{const y=60+Math.pow(rnd(),.85)*(H-60);return [8+rnd()*(W-16),y,i<nT,.4+rnd()*.6,.9+rnd()*1.1]});
-  window._dp={pts,W,H:r.height};const order=pts.map((_,i)=>i).sort(()=>Math.random()-.5);const t0=performance.now();let drawn=0;x.clearRect(0,0,W,r.height);
-  [[.25,.3,.55,'rgba(120,140,255,.07)'],[.78,.55,.5,'rgba(255,255,255,.05)'],[.5,.15,.4,'rgba(190,120,255,.05)']].forEach(([gx,gy,gr,col])=>{const g=x.createRadialGradient(gx*W,gy*H,0,gx*W,gy*H,gr*W);g.addColorStop(0,col);g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(0,0,W,r.height)});
+  window._dp={pts,W,H:r.height,x,done:0};const order=pts.map((_,i)=>i).sort(()=>Math.random()-.5);const t0=performance.now();let drawn=0;x.clearRect(0,0,W,r.height);
   (function f(t){if(!s.classList.contains('on'))return;const p=Math.min(1,(t-t0)/2200),target=Math.floor(N*ease(p));
     for(;drawn<target;drawn++){const [cx,cy,tt,a,rd]=pts[order[drawn]];x.fillStyle=`rgba(255,255,255,${tt?a:a*.5})`;x.beginPath();x.arc(cx,cy,rd,0,6.283);x.fill()}
-    if(p<1)requestAnimationFrame(f)})(t0)};
+    if(p<1)requestAnimationFrame(f);else window._dp.done=1})(t0)};
 
-/* sterrenhemel: aanraken laat sterren oplichten en verbindt ze, niets beweegt */
-{const fx=$('#dotsFx'),tip=$('#dtip'),sec=fx.closest('.s');let tch=null,lit=null,run=false,last=0;
- const loop=()=>{const d=window._dp;if(!d||!sec.classList.contains('on')){run=false;return}
-   const dpr=Math.min(2,devicePixelRatio||1);if(fx.width!==Math.round(d.W*dpr)){fx.width=d.W*dpr;fx.height=d.H*dpr}
-   const x=fx.getContext('2d');x.setTransform(dpr,0,0,dpr,0,0);x.clearRect(0,0,d.W,d.H);
-   if(!lit||lit.length!==d.pts.length)lit=new Float32Array(d.pts.length);
-   const R=78,on=[];let any=false,cnt=0;
-   for(let i=0;i<d.pts.length;i++){const p=d.pts[i];let t=0;if(tch){const dx=p[0]-tch[0],dy=p[1]-tch[1],dd=Math.sqrt(dx*dx+dy*dy);if(dd<R){t=1-dd/R;cnt++}}
-     lit[i]+=(t-lit[i])*(t>lit[i]?.25:.05);if(lit[i]>.02){any=true;on.push(i)}}
-   if(tch){const g=x.createRadialGradient(tch[0],tch[1],0,tch[0],tch[1],R*1.3);g.addColorStop(0,'rgba(255,255,255,.12)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(tch[0]-R*1.4,tch[1]-R*1.4,R*2.8,R*2.8)}
-   x.lineWidth=.6;for(let a=0;a<on.length;a++){const pa=d.pts[on[a]],la=lit[on[a]];if(la<.55)continue;
-     for(let b=a+1;b<on.length;b++){const pb=d.pts[on[b]],lb=lit[on[b]];if(lb<.55)continue;const dx=pa[0]-pb[0],dy=pa[1]-pb[1];if(dx*dx+dy*dy<500){x.strokeStyle=`rgba(255,255,255,${Math.min(la,lb)*.45})`;x.beginPath();x.moveTo(pa[0],pa[1]);x.lineTo(pb[0],pb[1]);x.stroke()}}}
-   for(const i of on){const p=d.pts[i],l=lit[i];x.fillStyle=`rgba(255,255,255,${l})`;x.shadowColor='rgba(255,255,255,.9)';x.shadowBlur=8*l;x.beginPath();x.arc(p[0],p[1],p[4]*(1+1.6*l),0,6.283);x.fill()}x.shadowBlur=0;
-   if(tch&&cnt){tip.textContent='Hier: '+nl(cnt*10)+' volgers';tip.style.left=tch[0]+'px';tip.style.top=tch[1]+'px';tip.classList.add('on')}else tip.classList.remove('on');
-   if(any||tch)requestAnimationFrame(loop);else run=false};
- const pos=e=>{const r=fx.getBoundingClientRect(),k=r.width/fx.offsetWidth||1;return[(e.clientX-r.left)/k,(e.clientY-r.top)/k]};
+/* stipjes: met je vinger erover duw je ze zacht opzij, daarna veren ze terug */
+{const sec=$('#dots').closest('.s');let tch=null,hov=null,hovT=0,off=null,run=false;
+ const loop=()=>{const d=window._dp;if(!d||!d.done||!sec.classList.contains('on')){run=false;return}
+   const n=d.pts.length;if(!off||off.length!==n*2)off=new Float32Array(n*2);
+   const x=d.x,R=70;let moving=false;x.clearRect(0,0,d.W,d.H);const T=tch||(hov&&performance.now()-hovT<90?hov:null);
+   for(let i=0;i<n;i++){const p=d.pts[i];let ox=off[2*i],oy=off[2*i+1];
+     if(T){const dx=p[0]+ox-T[0],dy=p[1]+oy-T[1],dd=Math.sqrt(dx*dx+dy*dy)||1;if(dd<R){const f=(1-dd/R)*6;ox+=dx/dd*f;oy+=dy/dd*f}}
+     ox*=.9;oy*=.9;if(Math.abs(ox)>.05||Math.abs(oy)>.05)moving=true;else{ox=0;oy=0}
+     off[2*i]=ox;off[2*i+1]=oy;
+     x.fillStyle=`rgba(255,255,255,${p[2]?p[3]:p[3]*.5})`;x.beginPath();x.arc(p[0]+ox,p[1]+oy,p[4],0,6.283);x.fill()}
+   if(moving||T)requestAnimationFrame(loop);else run=false};
+ const c=$('#dots');const pos=e=>{const r=c.getBoundingClientRect(),k=r.width/c.offsetWidth||1;return[(e.clientX-r.left)/k,(e.clientY-r.top)/k]};
  const start=()=>{if(!run){run=true;requestAnimationFrame(loop)}};
- sec.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;const p=pos(e);if(!window._dp||p[1]>window._dp.H*.75)return;tch=p;start();if(navigator.vibrate)try{navigator.vibrate(8)}catch(_){}});
- sec.addEventListener('pointermove',e=>{if(!tch)return;tch=pos(e);start()});
- ['pointerup','pointercancel','pointerleave'].forEach(t=>sec.addEventListener(t,()=>{tch=null}));}
+ sec.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;tch=pos(e);start()});
+ sec.addEventListener('pointermove',e=>{if(e.pointerType==='mouse'&&!e.buttons&&!tch){hov=pos(e);hovT=performance.now();start();return}if(!tch)return;tch=pos(e);start()});
+ ['pointerup','pointercancel','pointerleave'].forEach(t=>sec.addEventListener(t,e=>{tch=null}));}
 $('#cV').textContent=kort(D.totaalViews);$('#cP').textContent=kort(D.piek.views);$('#cF').textContent=kort(vTot);$('#cD').textContent=D.videos;
 document.querySelectorAll('[data-snow]').forEach(e=>e.innerHTML=Array.from({length:22},()=>`<i style="--l:${Math.random()*100}%;--t:${7+Math.random()*7}s;--dl:-${Math.random()*12}s;--dx:${(Math.random()-.5)*60}px"></i>`).join(''));
 $('#snow').innerHTML=Array.from({length:26},()=>`<i style="--l:${Math.random()*100}%;--t:${7+Math.random()*7}s;--dl:-${Math.random()*12}s;--dx:${(Math.random()-.5)*60}px"></i>`).join('');
@@ -1053,7 +1047,7 @@ async function cardImage(type='sum'){try{await document.fonts.load('800 100px "A
   x.save();x.beginPath();x.roundRect(L,FY,FW,FH,R);x.clip();x.fillStyle='#111';x.fillRect(L,FY,FW,FH);
   if(ph)cover(ph,L,FY,FW,FH,0);
   if(type==='volgers'){let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;const N=Math.round(vTot/10),nT=Math.round(V.tiktok/10);
-    [[.25,.3,'rgba(120,140,255,.10)'],[.75,.6,'rgba(255,255,255,.07)'],[.5,.15,'rgba(190,120,255,.08)']].forEach(([gx,gy,col])=>{const g=x.createRadialGradient(L+gx*FW,FY+gy*FH,0,L+gx*FW,FY+gy*FH,FW*.5);g.addColorStop(0,col);g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(L,FY,FW,FH)});
+    
     for(let i=0;i<N;i++){const a=.35+rnd()*.65,rd=1.2+rnd()*2;x.fillStyle=`rgba(255,255,255,${i<nT?a:a*.55})`;x.beginPath();x.arc(L+10+rnd()*(FW-20),FY+10+rnd()*(FH-20),rd,0,6.283);x.fill()}}
   if(type==='award'){const g=x.createLinearGradient(L,FY,L+FW,FY+FH);g.addColorStop(0,'#1c1c1c');g.addColorStop(.5,'#0a0a0a');g.addColorStop(1,'#161616');x.fillStyle=g;x.fillRect(L,FY,FW,FH);
     x.strokeStyle='rgba(255,255,255,.35)';x.lineWidth=2;x.beginPath();x.roundRect(L+30,FY+30,FW-60,FH-60,26);x.stroke();
