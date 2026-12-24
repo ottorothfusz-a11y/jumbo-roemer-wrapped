@@ -43,8 +43,8 @@ window.DATA = {
       ["club8.jpg","Sophia Meijer","@sophiameijr"]
     ] },
 
-  cadeau: { titel: "Een extra video, van ons",
-    tekst: "In januari maken we één extra video voor jullie. Gratis, en jullie kiezen het onderwerp.",
+  cadeau: { titel: "1 gratis video in 2027",
+    tekst: "Wij bedenken het concept, filmen en monteren. Jullie hoeven alleen maar te zeggen wanneer.",
     geldig: "Geldig t/m maart 2027",
     extra: "Ken je iemand die hier ook blij van wordt? Stuur je Wrapped door.",
     deel: "Kijk wat Mister Socials dit jaar voor ons deed 👀" },
