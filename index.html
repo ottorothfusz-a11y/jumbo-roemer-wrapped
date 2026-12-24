@@ -546,6 +546,15 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webki
 .s-end #shareBtn svg{width:19px;height:19px}
 .again{position:relative;z-index:12;margin-top:16px;font-size:15px;font-weight:600;color:#fff;padding:8px 12px}
 .s-end .sc{width:min(52cqw,206px)!important}
+.gate{position:absolute;inset:0;z-index:50;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;cursor:pointer;transition:opacity .45s}
+.gate.off{opacity:0;pointer-events:none}
+.gate .glogo{position:absolute;top:calc(48px + env(safe-area-inset-top,0px));width:34%;max-width:150px}
+.gbtn{width:92px;height:92px;border-radius:50%;border:0;background:#fff;display:grid;place-items:center;position:relative;cursor:pointer}
+.gbtn svg{width:38px;height:38px;margin-left:5px}
+.gbtn::after{content:"";position:absolute;inset:-10px;border-radius:50%;border:2px solid rgba(255,255,255,.5);animation:gp 1.8s ease-out infinite}
+@keyframes gp{0%{transform:scale(.85);opacity:1}100%{transform:scale(1.35);opacity:0}}
+.gate .gt{color:#fff;font:700 20px var(--f);margin-top:10px}
+.gate .gs{display:flex;align-items:center;gap:8px;color:#fff;font:500 14px var(--f);opacity:.75}.gate .gs svg{width:18px;height:18px}
 .splash{position:absolute;inset:0;z-index:45;background:#000;display:grid;place-items:center;pointer-events:none;overflow:hidden}
 .splash img{width:66%;max-width:290px;opacity:0;will-change:transform,opacity,filter}
 .splash .gl{position:absolute;width:120%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.22),transparent 60%);opacity:0}
@@ -599,6 +608,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webki
 <body>
 <div class="stage" id="stage">
 
+  <div class="gate" id="gate"><img class="glogo" src="ms.png" alt="Mister Socials"><button class="gbtn" type="button" aria-label="Start"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z" fill="#000"/></svg></button><div class="gt">Tik om te starten</div><div class="gs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 5 6 9H3v6h3l5 4V5Z" fill="currentColor"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>Zet je geluid aan</div></div>
   <div class="splash" id="splash"><div class="gl"></div><img src="ms.png" alt="Mister Socials"><div class="fl"></div></div>
   <div class="loader" id="loader">
     <video class="lv" src="intro.mp4" muted playsinline autoplay loop preload="auto"></video>
@@ -842,10 +852,6 @@ const stage=$('#stage');
  document.addEventListener('pointerdown',e=>{const c=e.target.closest('#cover');if(!c||done)return;e.stopPropagation();cx=e.clientX;dx=0;c.setPointerCapture(e.pointerId)},true);
  document.addEventListener('pointermove',e=>{if(cx==null||done)return;dx=e.clientX-cx;cv().style.transform=`translateY(-70%) translateX(${dx}px) rotate(${dx/20}deg)`});
  document.addEventListener('pointerup',e=>{if(cx==null||done)return;const d=dx;cx=null;if(Math.abs(d)>70||Math.abs(d)<6)reveal(d<0?-1:1);else{cv().style.transition='transform .3s';cv().style.transform='';setTimeout(()=>cv().style.transition='',320)}});}
-{const early=()=>{if(started||!window.music)return;try{if(!ac)ac=new (window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume()}catch(e){}
-   if(navigator.audioSession)try{navigator.audioSession.type='playback'}catch(e){}music.pre().catch(()=>{})};
- const once=e=>{['pointerdown','touchend','keydown'].forEach(t=>removeEventListener(t,once,true));early()};
- addEventListener('load',()=>{setTimeout(()=>{if(!window.music)return;music.pre().catch(()=>{['pointerdown','touchend','keydown'].forEach(t=>addEventListener(t,once,true))})},300)});}
 window.miniSplash=after=>{const sp=document.createElement('div');sp.className='splash';sp.innerHTML='<div class="gl"></div><img src="ms.png" alt=""><div class="fl"></div>';stage.appendChild(sp);
   const im=sp.querySelector('img'),gl=sp.querySelector('.gl'),fl=sp.querySelector('.fl');if(!im.animate){sp.remove();after&&after();return}
   sp.animate([{opacity:0},{opacity:1}],{duration:220,fill:'forwards'});
@@ -864,9 +870,8 @@ window.miniSplash=after=>{const sp=document.createElement('div');sp.className='s
     fl.animate([{opacity:0},{opacity:.85},{opacity:0}],{duration:450,delay:250,easing:'ease-out'});
     sp.animate([{background:'#000'},{background:'rgba(0,0,0,0)'}],{duration:500,delay:300,fill:'forwards'});gl.animate([{opacity:.5},{opacity:0}],{duration:300,fill:'forwards'});
     setTimeout(()=>lo.classList.add('in'),350);setTimeout(()=>sp.remove(),900)},1800)};
- const go=()=>{if(document.visibilityState==='visible')requestAnimationFrame(()=>requestAnimationFrame(run))};
- if(document.readyState==='complete')setTimeout(go,150);else addEventListener('load',()=>setTimeout(go,150));
- document.addEventListener('visibilitychange',go);setTimeout(()=>{if(!ran)run()},6000);}
+ const go=()=>{if(window._gateOk&&document.visibilityState==='visible')requestAnimationFrame(()=>requestAnimationFrame(run))};window._runSplash=go;
+ document.addEventListener('visibilitychange',go);}
 const fit=()=>{const sc=innerWidth>=700?Math.min(1,(innerHeight-28)/820,(innerWidth-28)/400):1;stage.style.setProperty('--sc',sc)};fit();addEventListener('resize',fit);
 const K=()=>{const r=stage.getBoundingClientRect();return r.width/stage.offsetWidth||1};
 if(!D.voorbeeld)$$('.ph-only').forEach(e=>e.remove());
@@ -1004,42 +1009,51 @@ document.addEventListener('click',e=>{const b=e.target.closest('.snd');if(!b)ret
 $('#go').onclick=()=>{try{if(!ac)ac=new (window.AudioContext||window.webkitAudioContext)();else if(ac.state==='suspended')ac.resume()}catch(e){}
   started=true;stage.classList.add('started');$('#loader').classList.add('off');setTimeout(()=>{const lv=$('.loader .lv');lv&&lv.pause()},600);window.music&&music.start();go(0);};
 
-async function cardImage(type='sum'){try{await document.fonts.load('800 100px "Archivo"')}catch(e){}
-  const W=1080,H=1920,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d'),F='"Archivo",system-ui,sans-serif';
+async function cardImage(type='sum'){try{await document.fonts.load('800 100px "Archivo"');await document.fonts.load('500 40px "Archivo"')}catch(e){}
+  /* 1080x1920, alles binnen de Instagram-safe zone: boven 270px en onder 360px blijft leeg */
+  const W=1080,H=1920,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d'),F='"Archivo",system-ui,sans-serif',L=96;
   const load=src=>new Promise(r=>{const im=new Image();im.onload=()=>r(im);im.onerror=()=>r(null);im.src=src});
   const bgSrc={views:'jb1.jpg',piek:'bt2.jpg'}[type];
   const [logo,bg,...cv]=await Promise.all([load('ms.png'),bgSrc?load(bgSrc):null,...(type==='sum'?D.top.slice(0,3).map(t=>load(t[3])):[])]);
-  const cover=(im,X,Y,w,hh,a=1)=>{const s=Math.max(w/im.width,hh/im.height);x.save();x.globalAlpha=a;x.beginPath();x.roundRect(X,Y,w,hh,28);x.clip();x.drawImage(im,X+(w-im.width*s)/2,Y+(hh-im.height*s)/2,im.width*s,im.height*s);x.restore()};
+  const cover=(im,X,Y,w,hh,r=28)=>{const s=Math.max(w/im.width,hh/im.height);x.save();x.beginPath();x.roundRect(X,Y,w,hh,r);x.clip();x.drawImage(im,X+(w-im.width*s)/2,Y+(hh-im.height*s)/2,im.width*s,im.height*s);x.restore()};
+  const sp=(t,px)=>{x.letterSpacing=px+'px'};
   x.fillStyle='#000';x.fillRect(0,0,W,H);
-  if(bg){const s=Math.max(W/bg.width,H/bg.height);x.globalAlpha=.55;x.drawImage(bg,(W-bg.width*s)/2,(H-bg.height*s)/2,bg.width*s,bg.height*s);x.globalAlpha=1;const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'rgba(0,0,0,.25)');g.addColorStop(.45,'rgba(0,0,0,.55)');g.addColorStop(.75,'rgba(0,0,0,.9)');g.addColorStop(1,'#000');x.fillStyle=g;x.fillRect(0,0,W,H)}
-  if(logo){const h=46,w=logo.width*h/logo.height;x.drawImage(logo,80,110,w,h)}
-  x.fillStyle='#fff';x.font=`700 34px ${F}`;x.textAlign='right';x.fillText('2026 WRAPPED',W-80,148);x.textAlign='left';
+  if(bg){const s=Math.max(W/bg.width,H/bg.height);x.globalAlpha=.6;x.drawImage(bg,(W-bg.width*s)/2,(H-bg.height*s)/2,bg.width*s,bg.height*s);x.globalAlpha=1;
+    const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'rgba(0,0,0,.35)');g.addColorStop(.38,'rgba(0,0,0,.35)');g.addColorStop(.62,'rgba(0,0,0,.85)');g.addColorStop(1,'#000');x.fillStyle=g;x.fillRect(0,0,W,H)}
+  /* boven: label dat dit social media cijfers zijn */
+  const head=()=>{x.font=`700 30px ${F}`;sp(0,4);const t='2026 WRAPPED  ·  SOCIAL MEDIA',tw=x.measureText(t).width+4;const pw=tw+64,px=(W-pw)/2,py=300;
+    x.fillStyle='rgba(0,0,0,.45)';x.beginPath();x.roundRect(px,py,pw,66,33);x.fill();x.strokeStyle='rgba(255,255,255,.7)';x.lineWidth=2;x.stroke();
+    x.fillStyle='#fff';x.textAlign='center';x.fillText(t,W/2+2,py+44);sp(0,0);x.textAlign='left'};
+  /* onder: Mister Socials, groot en duidelijk, binnen de safe zone */
+  const foot=()=>{const y0=1300;x.fillStyle='rgba(255,255,255,.35)';x.fillRect(L,y0,W-2*L,2);
+    x.textAlign='center';x.fillStyle='#fff';x.font=`600 28px ${F}`;sp(0,6);x.fillText('CONTENT DOOR',W/2+3,y0+70);sp(0,0);
+    if(logo){const h=96,w=logo.width*h/logo.height;x.drawImage(logo,W/2-w/2,y0+100,w,h)}
+    x.font=`700 40px ${F}`;x.fillText('mistersocials.nl',W/2,y0+262);x.textAlign='left'};
   function wrap(t,cx,y,mw,lh){const w=t.split(' ');let l='',ys=y;for(const q of w){const tt=l?l+' '+q:q;if(x.measureText(tt).width>mw&&l){x.fillText(l,cx,ys);ys+=lh;l=q}else l=tt}x.fillText(l,cx,ys);return ys}
-  const foot=()=>{x.fillStyle='#fff';x.font=`600 34px ${F}`;x.textAlign='center';x.fillText(type==='sum'?'mistersocials.nl':'Jumbo Roemer × Doelkleur',W/2,H-90);x.textAlign='left'};
-  if(type==='piek'||type==='views'){
-    x.fillStyle='#fff';x.font=`700 40px ${F}`;x.fillText(type==='piek'?'JULLIE GROOTSTE KNALLER':'ER WERD NAAR ONS GEKEKEN',80,1060);
-    x.font=`800 230px ${F}`;x.fillText(type==='piek'?nl(D.piek.views):nl(D.totaalViews),68,1280);
-    x.font=`800 92px ${F}`;x.fillText(type==='piek'?'weergaven in 24 uur.':'keer.',80,1410);
-    if(type==='views'){x.font=`600 44px ${F}`;x.fillText('TikTok '+nl(D.perPlatform.tiktok)+'  ·  Instagram '+nl(D.perPlatform.instagram),80,1520)}
+  head();
+  if(type==='views'||type==='piek'){const v=type==='views';x.fillStyle='#fff';
+    x.font=`700 40px ${F}`;x.fillText(v?'Ons jaar op social media':'Onze grootste knaller',L,640);
+    x.font=`800 214px ${F}`;sp(0,-6);x.fillText(v?nl(D.totaalViews):nl(D.piek.views),L-8,850);sp(0,0);
+    x.font=`800 76px ${F}`;x.fillText(v?'keer bekeken.':'views in 24 uur.',L,960);
+    x.font=`500 46px ${F}`;wrap(v?'Dankjewel aan iedereen die keek! 🙏':'Eén video, één dag. Dankjewel Heemskerk! 🚀',L,1070,W-2*L,60);
+    if(v){x.font=`600 36px ${F}`;x.fillText('TikTok '+nl(D.perPlatform.tiktok)+'   ·   Instagram '+nl(D.perPlatform.instagram),L,1210)}
     foot();
   }else if(type==='award'){
-    const rx=140,ry=330,rw=W-280,rh=1200;
-    const gl=x.createLinearGradient(rx,ry,rx+rw,ry+rh);gl.addColorStop(0,'rgba(255,255,255,.14)');gl.addColorStop(.4,'rgba(255,255,255,.04)');gl.addColorStop(1,'rgba(255,255,255,.08)');
-    x.fillStyle=gl;x.beginPath();x.roundRect(rx,ry,rw,rh,56);x.fill();x.strokeStyle='rgba(255,255,255,.3)';x.lineWidth=3;x.stroke();
-    x.strokeStyle='rgba(226,196,106,.6)';x.lineWidth=2.5;x.beginPath();x.roundRect(rx+26,ry+26,rw-52,rh-52,40);x.stroke();
-    if(logo){const h=56,w=logo.width*h/logo.height;x.drawImage(logo,W/2-w/2,ry+110,w,h)}
-    x.textAlign='center';x.fillStyle='#E2C46A';x.font=`700 32px ${F}`;x.letterSpacing='12px';x.fillText('JAARTITEL',W/2+6,ry+260);x.letterSpacing='0px';
-    x.fillStyle='#fff';x.font=`800 88px ${F}`;const ye=wrap(D.award[0],W/2,ry+400,rw-130,94);
-    x.fillStyle='#E2C46A';x.fillRect(W/2-60,ye+60,120,3);
-    x.fillStyle='#fff';x.font=`500 40px ${F}`;wrap(D.award[1],W/2,ye+140,rw-180,54);
-    x.font=`600 30px ${F}`;x.letterSpacing='4px';x.fillText('UITGEREIKT AAN',W/2,ry+rh-230);x.letterSpacing='0px';x.font=`800 46px ${F}`;x.fillText('Jumbo Roemer × Doelkleur',W/2,ry+rh-170);
-    x.fillStyle='#E2C46A';x.font=`800 36px ${F}`;x.letterSpacing='14px';x.fillText('2026',W/2+7,ry+rh-80);x.letterSpacing='0px';x.textAlign='left';
+    const rx=L+24,ry=420,rw=W-2*rx,rh=820;
+    const gl=x.createLinearGradient(rx,ry,rx+rw,ry+rh);gl.addColorStop(0,'rgba(255,255,255,.16)');gl.addColorStop(.45,'rgba(255,255,255,.04)');gl.addColorStop(1,'rgba(255,255,255,.1)');
+    x.fillStyle=gl;x.beginPath();x.roundRect(rx,ry,rw,rh,48);x.fill();x.strokeStyle='rgba(255,255,255,.45)';x.lineWidth=3;x.stroke();
+    x.textAlign='center';x.fillStyle='#fff';x.font=`700 30px ${F}`;sp(0,12);x.fillText('JAARTITEL 2026',W/2+6,ry+120);sp(0,0);
+    x.font=`800 92px ${F}`;const ye=wrap(D.award[0],W/2,ry+270,rw-120,100);
+    x.fillRect(W/2-50,ye+56,100,3);
+    x.font=`500 40px ${F}`;wrap(D.award[1],W/2,ye+136,rw-160,54);
+    x.font=`600 38px ${F}`;x.fillText('Trots op deze! 🏆',W/2,ry+rh-70);x.textAlign='left';
+    foot();
   }else{
-    x.fillStyle='#fff';x.font=`800 150px ${F}`;x.fillText('Jumbo',70,400);x.fillText('Roemer',70,550);x.font=`700 64px ${F}`;x.fillText('× Doelkleur',78,650);
-    const rows=[['Weergaven',kort(D.totaalViews)],['Beste video in 24 uur',kort(D.piek.views)],['Volgers',kort(vTot)],['Video\'s',String(D.videos)]];
-    rows.forEach((r,i)=>{const y=740+i*150;x.fillStyle='rgba(255,255,255,.22)';x.fillRect(80,y,W-160,3);x.fillStyle='#fff';x.font=`600 42px ${F}`;x.fillText(r[0],80,y+92);x.font=`800 90px ${F}`;x.textAlign='right';x.fillText(r[1],W-80,y+112);x.textAlign='left'});
-    x.font=`700 34px ${F}`;x.fillText('JULLIE TOP 3',80,1370);
-    const tw=(W-160-2*30)/3,th=tw*1.18;cv.forEach((im,k)=>{if(!im)return;const X=80+k*(tw+30),Y=1400;cover(im,X,Y,tw,th);x.fillStyle='#fff';x.font=`800 54px ${F}`;x.fillText('#'+(k+1),X+22,Y+th-26)});
+    x.fillStyle='#fff';x.font=`800 92px ${F}`;sp(0,-2);x.fillText('Ons 2026',L,480);x.fillText('in cijfers',L,575);sp(0,0);
+    const rows=[['Keer bekeken',kort(D.totaalViews)],['Beste video in 24 uur',kort(D.piek.views)],['Nieuwe volgers',kort(vTot)]];
+    rows.forEach((r,i)=>{const y=610+i*96;x.fillStyle='rgba(255,255,255,.3)';x.fillRect(L,y,W-2*L,2);x.fillStyle='#fff';x.font=`500 38px ${F}`;x.fillText(r[0],L,y+64);x.font=`800 60px ${F}`;x.textAlign='right';x.fillText(r[1],W-L,y+70);x.textAlign='left'});
+    const tw=(W-2*L-2*24)/3,th=tw,Y=960;cv.forEach((im,k)=>{if(!im)return;const X=L+k*(tw+24);cover(im,X,Y,tw,th,24);x.fillStyle='#fff';x.beginPath();x.arc(X+44,Y+44,30,0,7);x.fill();x.fillStyle='#000';x.font=`800 32px ${F}`;x.textAlign='center';x.fillText(String(k+1),X+44,Y+56);x.textAlign='left';x.fillStyle='#fff'});
+    x.font=`600 30px ${F}`;x.fillText('Onze top 3',L,Y-22);
     foot();
   }
   return new Promise(r=>c.toBlob(r,'image/png'))}
@@ -1167,30 +1181,60 @@ svg.addEventListener('click',e=>{const g=e.target.closest('.pin');if(!g){tip.cla
 window.groeiPlay=()=>{tip.classList.remove('on');const ln=$('#gLn'),a=ln.getTotalLength();ln.style.transition='none';ln.style.strokeDasharray=a;ln.style.strokeDashoffset=a;void ln.getBoundingClientRect();ln.style.transition='stroke-dashoffset 1.8s cubic-bezier(.4,0,.2,1) .3s';ln.style.strokeDashoffset=0;
   setTimeout(()=>{beep(880,0,.12,.1);if(navigator.vibrate)try{navigator.vibrate(25)}catch(_){}},2100);setTimeout(()=>{if($('.s-groei').classList.contains('on'))show(0)},2700)};}
 
-/* background music */
-{const M=D.muziek||{},srcs=typeof M==='string'?{a:M}:M,au={},gn={},tmr={};let target=.35,curT=null,ducked=false;window._gn=gn;
-/* WebAudio gain per element: iOS negeert audio.volume, gain werkt wel overal */
-const wire=a=>{if(gn[a.src]||!ac)return;try{const s=ac.createMediaElementSource(a),g=ac.createGain();g.gain.value=0;s.connect(g).connect(ac.destination);gn[a.src]=g;a.volume=1}catch(e){}};
-const fade=(a,to,ms)=>{if(!a)return;clearTimeout(tmr[a.src]);const g=gn[a.src];
-  if(g){const t=ac.currentTime;g.gain.cancelScheduledValues(t);g.gain.setValueAtTime(g.gain.value,t);g.gain.linearRampToValueAtTime(to,t+ms/1000)}else a.volume=to;
-  if(to===0)tmr[a.src]=setTimeout(()=>a.pause(),ms+60)};
-const lvl=()=>(muted||ducked)?0:target;
-const up=(a,ms)=>{if(!a)return;const l=lvl();if(l>0&&a.paused)a.play().catch(()=>{});fade(a,l,ms)};
-const get=k=>{if(!srcs[k])return null;if(!au[k]){const a=new Audio(srcs[k]);a.loop=k!=='c';a.preload='auto';au[k]=a;if(k==='c')a.addEventListener('ended',()=>{if(curT==='c'){window.music.track('a',true)}})}if(ac&&!gn[au[k].src]){const v=au[k].volume,pl=!au[k].paused;wire(au[k]);if(pl&&gn[au[k].src])gn[au[k].src].gain.value=v}return au[k]};
-let sfx=null,chOn=false,cDone=false;
-window.music={pre(){if(curT)return;Object.keys(srcs).forEach(get);const a=au.c||au[Object.keys(srcs)[0]];if(!a)return Promise.reject();curT=au.c?'c':Object.keys(srcs)[0];a.volume=gn[a.src]?1:target;return a.play().then(()=>{fade(a,target,1200)}).catch(e=>{curT=null;throw e})},
-  start(){if(curT&&au[curT]&&!au[curT].paused){if(ac&&ac.state==='suspended')ac.resume();Object.keys(srcs).forEach(get);up(au[curT],400);if(D.chest&&!sfx){sfx=new Audio(D.chest);sfx.preload='auto';wire(sfx);sfx.play().then(()=>{sfx.pause();sfx.currentTime=0}).catch(()=>{})}return}try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}if(ac&&ac.state==='suspended')ac.resume();
-    Object.keys(srcs).forEach(get);
-    if(D.chest&&!sfx){sfx=new Audio(D.chest);sfx.preload='auto';wire(sfx);const g=gn[sfx.src];sfx.play().then(()=>{sfx.pause();sfx.currentTime=0}).catch(()=>{});sfx.load&&0}
-    this.track('c',true)},
-  chest(on){if(!sfx)return;
-    if(on&&!muted){chOn=true;target=.2;up(au[curT],900);clearTimeout(tmr[sfx.src]);sfx.currentTime=0;sfx.play().catch(()=>{});fade(sfx,.3,1100);
-      sfx.onended=()=>{if(!chOn)return;chOn=false;target=.35;up(au[curT],2000)}}
-    else if(chOn){chOn=false;fade(sfx,0,900);target=.35;up(au[curT],1400)}},
-  track(k,force){if(!started&&!force)return;if(k==='c'&&cDone)k='a';if(!srcs[k])k=Object.keys(srcs)[0];if(!k||(k===curT&&!force))return;const old=au[curT];const fromC=curT==='c'&&k!=='c';curT=k;const a=get(k);if(fromC){cDone=true;a.currentTime=0}
-    if(old&&old!==a)fade(old,0,fromC?500:1200);up(a,fromC?250:1400)},
-  stop(){cDone=false;if(au.c)au.c.currentTime=0;Object.values(au).forEach(a=>fade(a,0,600));if(sfx&&chOn){chOn=false;fade(sfx,0,400)}curT=null;target=.35;ducked=false},
-  duck(on){if(on===ducked)return;ducked=on;up(au[curT],on?500:1600)},mute(m){up(au[curT],300);if(m&&chOn&&sfx)fade(sfx,0,300)}};}
+/* background music: alles vooraf gedownload en gedecodeerd, sample-exact afspelen via WebAudio */
+{const M=D.muziek||{},srcs=typeof M==='string'?{a:M}:M,first=Object.keys(srcs)[0];
+const AC=window.AudioContext||window.webkitAudioContext;
+const ctx=()=>{if(!ac&&AC){try{ac=new AC({latencyHint:'interactive'})}catch(e){try{ac=new AC()}catch(_){}}}return ac};
+const all=Object.assign({},srcs);if(D.chest)all.chest=D.chest;
+const buf={},dec={};
+ctx();
+Object.entries(all).forEach(([k,u])=>{dec[k]=fetch(u).then(r=>r.arrayBuffer()).then(ab=>new Promise(res=>{if(!ac)return res(null);try{const p=ac.decodeAudioData(ab,b=>{buf[k]=b;res(b)},()=>res(null));if(p&&p.catch)p.catch(()=>res(null))}catch(e){res(null)}})).catch(()=>null)});
+let master=null,curT=null,ducked=false,target=.35,cDone=false,chOn=false,chS=null,chG=null,gateOk=false;const T={};
+const mst=()=>{if(!master&&ac){master=ac.createGain();master.gain.value=muted?0:1;master.connect(ac.destination)}return master};
+const ramp=(g,to,ms)=>{if(!g)return;const t=ac.currentTime;g.gain.cancelScheduledValues(t);g.gain.setValueAtTime(g.gain.value,t);g.gain.linearRampToValueAtTime(to,t+Math.max(ms,10)/1000)};
+const lvl=()=>ducked?0:target;
+const tr=k=>T[k]||(T[k]={g:null,s:null,off:0,at:0});
+const play=(k,ms,restart)=>{if(!ctx())return;mst();const t=tr(k);if(!t.g){t.g=ac.createGain();t.g.gain.value=0;t.g.connect(master)}
+  if(restart&&!t.s)t.off=0;
+  if(t.s){ramp(t.g,lvl(),ms);return}
+  const b=buf[k];if(!b){dec[k]&&dec[k].then(()=>{if(curT===k&&!tr(k).s)play(k,250,false)});return}
+  const s=ac.createBufferSource();s.buffer=b;s.loop=k!=='c';const off=(t.off||0)%b.duration;s.connect(t.g);s.start(0,off);t.s=s;t.at=ac.currentTime-off;
+  if(k==='c')s.onended=()=>{if(t.s!==s)return;t.s=null;t.off=0;if(curT==='c')window.music.track('a',true)};
+  t.g.gain.cancelScheduledValues(ac.currentTime);t.g.gain.setValueAtTime(0,ac.currentTime);t.g.gain.linearRampToValueAtTime(lvl(),ac.currentTime+Math.max(ms,10)/1000)};
+const halt=(k,ms)=>{const t=T[k];if(!t||!t.s)return;const s=t.s;t.s=null;t.off=(ac.currentTime-t.at)%s.buffer.duration;ramp(t.g,0,ms);try{s.stop(ac.currentTime+ms/1000+.05)}catch(e){}};
+const unlock=()=>{if(!ctx())return;try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
+  if(ac.state!=='running')ac.resume().catch(()=>{});
+  try{const b=ac.createBuffer(1,1,22050),s=ac.createBufferSource();s.buffer=b;s.connect(ac.destination);s.start(0)}catch(e){}};
+window.music={
+  intro(){unlock();curT='c';cDone=false;play('c',900,true)},
+  pre(){return Promise.reject()},
+  start(){unlock();if(curT&&T[curT]&&T[curT].s){ramp(T[curT].g,lvl(),400);return}this.track('c',true)},
+  track(k,force){if(!started&&!force)return;if(k==='c'&&cDone)k='a';if(!srcs[k])k=first;if(!k||(k===curT&&!force))return;
+    const old=curT,fromC=old==='c'&&k!=='c';curT=k;if(fromC)cDone=true;
+    if(old&&old!==k)halt(old,fromC?500:1200);play(k,fromC?250:1400,fromC)},
+  stop(){cDone=false;Object.keys(T).forEach(k=>{halt(k,600);T[k].off=0});if(chOn)this.chest(false);curT=null;target=.35;ducked=false},
+  chest(on){if(!ac)return;
+    if(on&&!muted){const b=buf.chest;if(!b)return;chOn=true;target=.2;if(curT&&T[curT])ramp(T[curT].g,lvl(),900);
+      if(chS)try{chS.stop()}catch(e){}
+      chG=ac.createGain();chG.gain.value=0;chG.connect(mst());const s=ac.createBufferSource();s.buffer=b;s.connect(chG);s.start(0);chS=s;ramp(chG,.3,1100);
+      s.onended=()=>{if(chS!==s||!chOn)return;chOn=false;target=.35;if(curT&&T[curT])ramp(T[curT].g,lvl(),2000)}}
+    else if(chOn){chOn=false;const s=chS,g=chG;ramp(g,0,900);setTimeout(()=>{try{s.stop()}catch(e){}},950);target=.35;if(curT&&T[curT])ramp(T[curT].g,lvl(),1400)}},
+  duck(on){if(on===ducked)return;ducked=on;if(curT&&T[curT])ramp(T[curT].g,lvl(),on?500:1600)},
+  mute(m){if(!ac)return;if(!m&&ac.state!=='running')ac.resume().catch(()=>{});ramp(mst(),m?0:1,300)}};
+/* stoppen als de pagina weg is, verder waar je was als je terugkomt */
+const hide=()=>{if(ac&&ac.state==='running')ac.suspend().catch(()=>{});document.querySelectorAll('video').forEach(v=>{if(!v.paused){v._wp=1;v.pause()}})};
+const show=()=>{if(!gateOk)return;if(ac&&ac.state!=='running')ac.resume().catch(()=>{});document.querySelectorAll('video').forEach(v=>{if(v._wp){v._wp=0;v.play().catch(()=>{})}})};
+document.addEventListener('visibilitychange',()=>document.hidden?hide():show());
+addEventListener('pagehide',hide);addEventListener('blur',()=>{if(document.hidden)hide()});addEventListener('pageshow',e=>{if(e.persisted)show()});
+/* iOS kan de audio onderbreken (melding, belletje): bij elke aanraking stil herstarten */
+addEventListener('pointerdown',()=>{if(gateOk&&ac&&ac.state!=='running'&&!document.hidden)ac.resume().catch(()=>{})},true);
+/* startscherm: één tik, en de GTA-intro start meteen bij het Mister Socials-logo */
+try{Object.defineProperty(window,'_ac',{get:()=>ac})}catch(e){}
+window._mT=()=>[curT,Object.keys(T).filter(k=>T[k].s),Object.keys(buf)];
+const gate=$('#gate');
+const pass=()=>{if(gateOk)return;gateOk=true;window._gateOk=1;window.music.intro();if(gate){gate.classList.add('off');setTimeout(()=>gate.remove(),500)}window._runSplash&&window._runSplash()};
+if(gate){gate.addEventListener('click',e=>{e.stopPropagation();pass()});
+  const auto=()=>{if(!gateOk&&ac&&ac.state==='running')pass()};setTimeout(auto,60)}}
 window.go=go;window.cardImage=cardImage;
 }
 </script>
