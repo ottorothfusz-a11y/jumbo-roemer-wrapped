@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Jumbo Roemer × Doelkleur · Resultaten 2026</title>
+<meta name="claude:search" content="A one-page social media results overview for 2026: total views, follower growth, best month chart and top reels. Dark page with yellow highlights.">
+<style>
+@font-face{font-family:"Archivo";src:url(archivo.woff2) format("woff2");font-weight:100 900;font-stretch:62% 125%;font-display:swap}
+/* Calm one-pager: summary tiles, month chart, top reels, Doelkleur. Same palette as the wrap, quieter. */
+:root{--bg:#0B0B0C;--card:#161618;--line:#26262A;--fg:#F4F4F5;--muted:#9A9AA2;--yel:#FFD400;--grn:#1E9E4A;
+  --f:"Archivo",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;color-scheme:dark}
+*{box-sizing:border-box;margin:0}
+body{background:var(--bg);color:var(--fg);font-family:var(--f);-webkit-font-smoothing:antialiased;line-height:1.45}
+.w{max-width:560px;margin:0 auto;padding-left:max(18px,env(safe-area-inset-left,0px));padding-right:max(18px,env(safe-area-inset-right,0px));padding-block:28px 56px;display:flex;flex-direction:column;gap:26px}
+.top{display:flex;align-items:center;justify-content:space-between}
+.top img.ms{height:18px}
+.top img.jr{width:40px;height:40px;border-radius:10px}
+h1{font-weight:800;font-stretch:78%;font-size:clamp(44px,13vw,64px);line-height:.92;letter-spacing:-.01em}
+h1 em{font-style:normal;color:rgba(255,255,255,.5)}
+.sub{color:var(--muted);font-size:15px;margin-top:10px}
+.note{font-size:12px;font-weight:600;background:rgba(255,255,255,.08);color:#fff;padding:8px 12px;border-radius:10px}
+h2{font-size:13px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:10px}
+.k{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.k div{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;min-width:0}
+.k span{display:block;font-size:12.5px;color:var(--muted)}
+.k b{display:block;font-size:30px;font-weight:800;font-stretch:82%;letter-spacing:-.01em;margin-top:2px;font-variant-numeric:tabular-nums}
+.k small{display:block;font-size:12px;color:var(--muted);font-weight:600}
+.k .hl{background:#fff;color:#000;border-color:#fff} .k .hl span{color:#000;opacity:.7}
+.chart{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 14px 12px}
+.bars{display:flex;align-items:flex-end;gap:5px;height:150px}
+.bars div{flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:6px}
+.bars i{display:block;width:100%;border-radius:5px 5px 2px 2px;background:#3a3a40}
+.bars .pk i{background:var(--yel)}
+.bars span{font-size:10.5px;color:var(--muted);font-weight:600}
+.bars em{font-style:normal;font-size:10.5px;font-weight:800;color:var(--yel)}
+.list{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.list div{display:grid;grid-template-columns:28px 1fr auto;gap:10px;align-items:center;padding:13px 16px;border-bottom:1px solid var(--line);font-size:15px}
+.list div:last-child{border-bottom:0}
+.list i{font-style:normal;font-weight:800;color:var(--muted);font-size:18px}
+.ms2 b{color:var(--muted);font-weight:600}
+.list b{font-weight:700;font-variant-numeric:tabular-nums}
+.dk{display:grid;grid-template-columns:44px 1fr;gap:14px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
+.dk .pie{width:44px;height:44px;border-radius:50%;background:conic-gradient(#E5372B 0 15%,#FF7A1A 15% 42%,#1E9E4A 42% 100%)}
+.dk p{font-size:14.5px;color:var(--muted)} .dk b{color:var(--fg)}
+.foot{display:flex;align-items:center;justify-content:space-between;color:var(--muted);font-size:13px;border-top:1px solid var(--line);padding-top:18px}
+.foot a{color:var(--yel);font-weight:700;text-decoration:none}
+</style>
+</head>
+<body>
+<div class="w">
+  <div class="top"><img class="ms" src="ms.png" alt="Mister Socials"><img class="jr" src="jumbo.jpg" alt="Jumbo Roemer"></div>
+  <div><h1>Jullie 2026<br><em>in cijfers</em></h1><p class="sub" id="sub">Jumbo Roemer op Instagram en TikTok</p></div>
+  <p class="note" id="note">Weergaven, volgers en de top 5 zijn nog voorbeeldcijfers.</p>
+  <section><h2>In het kort</h2>
+    <div class="k">
+      <div class="hl"><span>Weergaven</span><b id="kV">0</b></div>
+      <div><span>Volgers nu</span><b id="kF">0</b><small id="kP"></small></div>
+      <div><span>Beste video in 24 uur</span><b id="kM">-</b></div>
+      <div><span>Video's gemaakt</span><b id="kT">0</b></div>
+    </div>
+  </section>
+  
+  <section><h2>Top 5 reels</h2><div class="list" id="top"></div></section>
+  <section><h2>Doelkleur</h2><div class="dk"><div class="pie"></div><p><b id="dkP">Twee video's, 125K weergaven.</b> Gemiddelde kijktijd op Instagram: <span id="dkK">19s</span>.</p></div></section>
+  <div class="foot"><span>Mister Socials · created by infoscale.io</span><a href="index.html">Bekijk de Wrapped</a></div>
+</div>
+<script src="data.js"></script>
+<script>
+const D=window.DATA,$=s=>document.querySelector(s),nl=n=>Math.round(n).toLocaleString('nl-NL');
+const kort=n=>n>=1e6?(n/1e6).toFixed(2).replace('.',',').replace(/,?0+$/,'')+' mln':n>=1e3?Math.round(n/1e3)+'K':String(n);
+if(!D.voorbeeld)$('#note').remove();
+$('#sub').textContent='Jumbo Roemer en Doelkleur op Instagram en TikTok';
+$('#kV').textContent=nl(D.totaalViews);
+const V=D.volgers;const k1=n=>(Math.round(n/100)/10).toLocaleString('nl-NL')+'K';$('#kF').textContent=k1(V.tiktok+V.instagram);$('#kP').textContent='TikTok '+k1(V.tiktok)+' · Instagram '+nl(V.instagram);
+$('#kM').textContent=kort(D.piek.views);$("#kT").textContent=D.videos;
+$('#top').innerHTML=D.top.map((t,i)=>`<div><i>${i+1}</i><span></span><b>${nl(t[1])}</b></div>`).join('');
+document.querySelectorAll('#top span').forEach((e,i)=>e.textContent=D.top[i][0]);
+$('#dkP').textContent=D.doelkleur.videos+" video's, "+kort(D.doelkleur.views)+' weergaven.';$('#dkK').textContent=D.doelkleur.kijktijd+'s';
+</script>
+</body>
+</html>
